@@ -1,0 +1,38 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Caches outils
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets / config locale
+.env
+*.local
+
+# --- Claude Code ---
+# On garde .claude/agents/ versionné (le setup est reproductible),
+# mais la config locale de la machine ne se commit pas.
+.claude/settings.local.json
+
+# --- Sorties du framework (lab/CTF) ---
+# Résultats de scan, logs, butin : local uniquement, jamais versionné.
+results/
+loot/
+*.log
+
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
