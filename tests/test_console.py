@@ -16,7 +16,7 @@ def run(env, line):
 
 def test_show_modules(env):
     out, _ = run(env, "show modules")
-    assert "recon/echo" in out.splitlines()
+    assert any(line.startswith("recon/echo") for line in out.splitlines())
 
 
 def test_use(env):

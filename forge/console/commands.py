@@ -20,7 +20,18 @@ def _fmt_target(t: Target) -> str:
 
 def _cmd_help(session: Session, orch: Orchestrator, args: list[str]) -> str:
     width = max(len(name) for name in HELP)
-    return "\n".join(f"{name.ljust(width)}  {desc}" for name, desc in HELP.items())
+    lines = ["Commandes :"]
+    lines += [f"  {name.ljust(width)}  {desc}" for name, desc in HELP.items()]
+    lines += [
+        "",
+        "Pour démarrer :",
+        "  show modules           voir les modules disponibles",
+        "  use recon/tcp_scan     en choisir un",
+        "  show options           voir ses options",
+        "  set target 127.0.0.1   définir la ou les cibles",
+        "  run                    lancer",
+    ]
+    return "\n".join(lines)
 
 
 def _cmd_use(session: Session, orch: Orchestrator, args: list[str]) -> str:
@@ -51,7 +62,13 @@ def _cmd_unset(session: Session, orch: Orchestrator, args: list[str]) -> str:
 
 
 def _show_modules(session: Session) -> str:
-    lines = sorted(session.available())
+    registry = session.loader.registry
+    keys = sorted(registry)
+    if keys:
+        width = max(len(k) for k in keys)
+        lines = [f"{k.ljust(width)}  {registry[k].info.description}" for k in keys]
+    else:
+        lines = ["(aucun module)"]
     errors = session.loader.errors
     if errors:
         lines.append("[!] erreurs de chargement:")
@@ -131,13 +148,13 @@ def _cmd_exit(session: Session, orch: Orchestrator, args: list[str]) -> str:
 
 
 HELP: dict[str, str] = {
-    "help": "affiche cette aide",
-    "use": "use <category/name> : sélectionne un module",
+    "use": "sélectionne un module : use <category/name>",
+    "show": "affiche : show modules|options|info|targets",
+    "set": "règle une option ou les cibles : set <nom> <valeur>",
+    "unset": "remet une option par défaut / vide les cibles : unset <nom>",
+    "run": "exécute le module courant sur les cibles",
     "back": "désélectionne le module courant",
-    "set": "set <nom> <valeur> : option du module ou cibles (target)",
-    "unset": "unset <nom> : remet l'option par défaut (ou vide les cibles)",
-    "show": "show modules|options|info|targets",
-    "run": "exécute le module sur les cibles",
+    "help": "affiche cette aide",
     "exit": "quitte la console (alias: quit)",
 }
 
