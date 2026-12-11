@@ -12,8 +12,8 @@ from typing import Any
 
 from forge.core.module import BaseModule, ModuleInfo, Option
 from forge.core.types import Result, Status, Target
+from forge.modules import _http
 
-USER_AGENT = "forge/0.0.1"
 DEFAULT_PATHS = [
     "admin",
     "login",
@@ -26,13 +26,6 @@ DEFAULT_PATHS = [
     "uploads",
     "test",
 ]
-
-
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Ne suit pas les redirections : la reponse 3xx sort en HTTPError."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
-        return None
 
 
 class DirEnumModule(BaseModule):
@@ -67,8 +60,8 @@ class DirEnumModule(BaseModule):
 
     @staticmethod
     def _fetch(url: str, timeout: float) -> int | None:
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        opener = urllib.request.build_opener(_NoRedirect())
+        req = _http.request(url)
+        opener = urllib.request.build_opener(_http.NoRedirect())
         try:
             resp = opener.open(req, timeout=timeout)
         except urllib.error.HTTPError as exc:

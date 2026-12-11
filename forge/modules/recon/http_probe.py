@@ -15,17 +15,10 @@ from typing import Any
 
 from forge.core.module import BaseModule, ModuleInfo, Option
 from forge.core.types import Result, Status, Target
+from forge.modules import _http
 
-USER_AGENT = "forge/0.0.1"
 MAX_BODY = 65536
 _TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
-
-
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Ne suit pas les redirections : la reponse 3xx sort en HTTPError."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
-        return None
 
 
 class HttpProbeModule(BaseModule):
@@ -60,10 +53,10 @@ class HttpProbeModule(BaseModule):
     def _fetch(
         self, url: str, method: str, timeout: float, follow_redirects: bool
     ) -> dict[str, Any]:
-        req = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT})
+        req = _http.request(url, method=method)
         handlers: list[Any] = [urllib.request.HTTPSHandler(context=ssl.create_default_context())]
         if not follow_redirects:
-            handlers.append(_NoRedirect())
+            handlers.append(_http.NoRedirect())
         opener = urllib.request.build_opener(*handlers)
         try:
             resp = opener.open(req, timeout=timeout)
